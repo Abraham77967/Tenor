@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="A clean, minimal school calendar, task manager, and focus timer to stay in the zone.">
+  <title>Tenor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Monoton&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <div class="ambient-background">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Global Header -->
+    <header class="app-header">
+      <button id="signout-btn" class="icon-btn signout-btn" title="Sign Out" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; padding:8px; margin-left:auto;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- ═══════════ SWIPEABLE VIEW CONTAINER ═══════════ -->
+    <div class="view-container" id="view-container" style="transform: translateX(-25%);">
+
+      <!-- ── VIEW 1: TASKS (Combined List & Reminders) ── -->
+      <div class="view" id="view-tasks" data-view="tasks">
+        <div class="app-container">
+          <header class="top-nav">
+            <h1 class="logo">Tasks</h1>
+          </header>
+
+          <main class="tasks-content">
+            <!-- All Tasks View -->
+            <div id="sub-view-all" class="sub-view content-card">
+              <h2 class="card-header">Tasks</h2>
+              <div class="quick-add-bar">
+                <input type="text" id="quick-add-input" placeholder="Quick add task..." autocomplete="off">
+                <button id="quick-add-submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+              </div>
+              <div id="duelist-list" class="task-list full-tasks">
+                <!-- Sorted tasks injected by JS -->
+              </div>
+            </div>
+
+            <!-- Today's Work Card -->
+            <div id="todays-work-card" class="content-card today-work-card drop-zone">
+              <div class="card-header-row">
+                <h2 class="card-header"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Today's Work</h2>
+                <button id="clear-todays-work" class="icon-btn-clear" title="Clear today's work" style="background:none; border:none; color:var(--text-tertiary); cursor:pointer; opacity:0; transition: opacity 0.3s;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                </button>
+              </div>
+              <div id="todays-work-list" class="task-list today-work-list">
+                <div class="empty-state-mini">Drop tasks here to focus on today</div>
+              </div>
+            </div>
+
+            <!-- Daily Habits Hero View -->
+            <div id="sub-view-reminders" class="sub-view content-card hero-habit-card">
+              <div class="hero-habit-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h2 class="card-header" style="margin-bottom:0;">Daily Checkin</h2>
+                <div class="habit-actions" style="display:flex; gap:0.5rem;">
+                  <button id="habit-stats-btn" class="icon-btn" aria-label="Stats & History" title="View History" style="background:none; border:none; color:var(--text-secondary); cursor:pointer;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+                  </button>
+                  <button id="habit-settings-btn" class="icon-btn" aria-label="Manage Habits" style="background:none; border:none; color:var(--text-secondary); cursor:pointer;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Inline Manage Panel Removed (Moved to Modal) -->
+
+              <div id="hero-habit-display" class="hero-habit-display" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position: relative;">
+                <div id="hero-aura" style="position: absolute; width: 200px; height: 200px; border-radius: 50%; top: 55%; left: 50%; transform: translate(-50%, -50%); filter: blur(60px); opacity: 0.25; pointer-events: none; transition: background 0.5s ease; z-index: 0;"></div>
+                <div id="hero-habit-title" class="hero-habit-title" style="position: relative; z-index: 1;">Loading...</div>
+                
+                <div id="hero-habit-center" class="hero-habit-center" style="display:flex; align-items:center; gap: 2rem; margin: 3rem 0;">
+                  <button class="nav-arrow" id="habit-prev" style="background:none; border:none; font-size:3rem; color:var(--text-tertiary); cursor:pointer;">&lsaquo;</button>
+                  
+                  <div class="hero-check-container" id="hero-check-btn">
+                    <svg class="hero-ring-svg" viewBox="0 0 200 200">
+                      <circle class="hero-ring-bg" cx="100" cy="100" r="90" />
+                      <circle class="hero-ring-progress" id="hero-ring-progress" cx="100" cy="100" r="90" />
+                    </svg>
+                    <div class="hero-check-icon">
+                      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                  </div>
+
+                  <button class="nav-arrow" id="habit-next" style="background:none; border:none; font-size:3rem; color:var(--text-tertiary); cursor:pointer;">&rsaquo;</button>
+                </div>
+
+                <div class="hero-countdown" id="hero-countdown-box" style="font-size: 0.9rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px; background:rgba(255,255,255,0.05); padding:8px 16px; border-radius:100px;">
+                  Resets in <span id="hero-reset-time" style="color:var(--text-primary); font-weight:600;">00:00:00</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <!-- ── VIEW 2: CALENDAR ── -->
+      <div class="view active" id="view-calendar" data-view="calendar">
+        <div class="app-container">
+          <!-- top-nav removed to save space for calendar grid -->
+
+          <main class="calendar-full">
+            <div class="calendar-hero-header">
+              <button id="prev-month" class="nav-btn hero-nav">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <h2 id="current-month" class="hero-month-title">April 2026</h2>
+              <button id="next-month" class="nav-btn hero-nav">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+            
+            <div class="calendar-card">
+              <div class="calendar-days-header">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+              </div>
+              <div class="calendar-main-layout">
+                <div id="calendar-grid" class="calendar-grid-full">
+                  <!-- Grid injected by JS -->
+                </div>
+                <aside class="calendar-sidebar">
+                  <div class="sidebar-header">
+                    <h3>Coming Up</h3>
+                    <span class="sidebar-subtitle">HW & Projects</span>
+                  </div>
+                  <div id="calendar-upcoming-list" class="upcoming-list">
+                    <!-- Upcoming minor events injected by JS -->
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <!-- ── VIEW 3: COUNTDOWN ── -->
+      <div class="view" id="view-countdown" data-view="countdown">
+        <div class="app-container">
+          <header class="top-nav">
+            <h1 class="logo">Countdowns</h1>
+
+          </header>
+
+          <main class="countdown-content" id="cd-gallery-view">
+            <div id="countdown-list" class="countdown-grid">
+              <!-- Cards injected by JS -->
+            </div>
+          </main>
+
+          <main class="countdown-content hidden" id="cd-detail-view">
+            <button id="cd-back-btn" class="cd-back-btn" aria-label="Go back">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              <span>Back</span>
+            </button>
+            <div class="countdown-full-display">
+               <h2 id="cd-detail-title" class="zone-title" style="font-size: 2.5rem;">Event</h2>
+               <div class="cd-detail-target" id="cd-detail-target" style="color: var(--text-tertiary); margin-bottom: 3rem;">Oct 31, 2026</div>
+               <div class="cd-timer-blocks" style="display:flex; gap:1.5rem; justify-content:center;">
+                 <div class="cd-block" style="text-align:center;"><div class="cd-num" id="cd-days" style="font-size: 4rem; font-weight:300;">00</div><div class="cd-label" style="text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; color:var(--text-tertiary);">Days</div></div>
+                 <div class="cd-block" style="text-align:center;"><div class="cd-num" id="cd-hours" style="font-size: 4rem; font-weight:300;">00</div><div class="cd-label" style="text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; color:var(--text-tertiary);">Hours</div></div>
+                 <div class="cd-block" style="text-align:center;"><div class="cd-num" id="cd-mins" style="font-size: 4rem; font-weight:300;">00</div><div class="cd-label" style="text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; color:var(--text-tertiary);">Mins</div></div>
+                 <div class="cd-block" style="text-align:center;"><div class="cd-num" id="cd-secs" style="font-size: 4rem; font-weight:300; color:var(--accent-light);">00</div><div class="cd-label" style="text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; color:var(--text-tertiary);">Secs</div></div>
+               </div>
+             </div>
+          </main>
+        </div>
+      </div>
+
+      <!-- ── VIEW 4: ZONE (Focus Timer) ── -->
+      <div class="view" id="view-zone" data-view="zone">
+        <div class="zone-container zone-mode-setup" id="zone-container">
+          
+          <!-- Animated Background for Active State -->
+          <div class="meteor-shower">
+            <div class="meteor m-1"></div>
+            <div class="meteor m-2"></div>
+            <div class="meteor m-3"></div>
+            <div class="meteor m-4"></div>
+            <div class="meteor m-5"></div>
+            <div class="meteor m-6"></div>
+          </div>
+
+          <!-- ZONE: Setup Screen -->
+          <div class="zone-setup" id="zone-setup">
+            <div class="zone-setup-inner">
+              <div class="zone-header">
+                <h1 class="zone-title">Zone</h1>
+                <p class="zone-subtitle">Pick your duration. Lock in.</p>
+              </div>
+
+              <!-- Circular Dial Selector -->
+              <div class="zone-dial" id="zone-dial">
+                <svg class="zone-dial-svg" viewBox="0 0 280 280">
+                  <circle class="zone-dial-track" cx="140" cy="140" r="130" />
+                </svg>
+                <div class="conic-ring" id="setup-conic-ring"></div>
+                <div class="zone-dial-rotator" id="zone-dial-rotator">
+                  <div class="zone-dial-handle"></div>
+                </div>
+                <div class="zone-dial-center">
+                  <span class="zone-dial-value" id="zone-dial-value">45</span>
+                  <span class="zone-dial-unit">min</span>
+                </div>
+              </div>
+
+              <button class="zone-start-button" id="zone-start-btn">
+                <span>START</span>
+                <div class="btn-glow"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- ZONE: Active Timer Screen -->
+          <div class="zone-active" id="zone-active">
+            <div class="zone-active-inner">
+              <div class="zone-ring" id="zone-ring">
+                <svg class="zone-ring-svg" viewBox="0 0 200 200">
+                  <circle class="zone-ring-bg" cx="100" cy="100" r="90" />
+                </svg>
+                <div class="conic-ring" id="active-conic-ring" style="--p: 0%;"></div>
+                <div class="zone-time-display">
+                  <span class="zone-time" id="zone-time">00:00</span>
+                  <span class="zone-label" id="zone-label">remaining</span>
+                </div>
+              </div>
+
+              <div class="zone-controls">
+                <button class="zone-ctrl-btn" id="zone-pause-btn" aria-label="Pause/Resume">
+                  <svg class="icon-pause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                  </svg>
+                  <svg class="icon-play hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6,4 20,12 6,20"></polygon>
+                  </svg>
+                </button>
+                <button class="zone-ctrl-btn zone-ctrl-stop" id="zone-stop-btn" aria-label="Stop timer">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar-container">
+      <nav class="tab-bar" id="tab-bar">
+        <button class="tab-item" data-view="tasks" id="tab-tasks">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="tab-label">Tasks</span>
+        </button>
+        <button class="tab-item active" data-view="calendar" id="tab-calendar">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+          </svg>
+          <span class="tab-label">Calendar</span>
+        </button>
+        <button class="tab-item" data-view="countdown" id="tab-countdown">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="17 2 7 2 7 9 12 14 17 9 17 2"></polygon>
+            <polygon points="17 22 7 22 7 15 12 10 17 15 17 22"></polygon>
+          </svg>
+          <span class="tab-label">Countdown</span>
+        </button>
+        <button class="tab-item" data-view="zone" id="tab-zone">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span class="tab-label">Zone</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+      <button id="add-task-btn" class="fab-btn hidden">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button id="add-countdown-btn" class="fab-btn hidden">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2 id="modal-title">Add Task</h2>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+
+        <!-- Title Section (Hero) -->
+        <div class="form-group">
+          <input type="text" id="task-title" required autocomplete="off" placeholder="What needs to be done?">
+        </div>
+
+        <!-- Time Section -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Due Date & Time
+          </div>
+          <div class="custom-date-trigger" id="custom-date-trigger">
+            <span id="date-display">Select date & time</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M16 2v4M8 2v4"/></svg>
+          </div>
+          <input type="hidden" id="task-date">
+        </div>
+
+        <!-- Classification Section -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Classification <span class="optional-tag">(optional)</span>
+          </div>
+          <div class="form-row-refined">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Type</label>
+              <div class="option-group" id="group-task-type">
+                <button type="button" class="option-btn" data-value="">None</button>
+                <button type="button" class="option-btn" data-value="Homework">HW</button>
+                <button type="button" class="option-btn" data-value="Test">Test</button>
+                <button type="button" class="option-btn" data-value="Event">Event</button>
+                <input type="hidden" id="task-type" value="">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Repeat</label>
+              <div class="option-group" id="group-task-repeat">
+                <button type="button" class="option-btn" data-value="none">None</button>
+                <button type="button" class="option-btn" data-value="daily">Daily</button>
+                <button type="button" class="option-btn" data-value="weekly">Weekly</button>
+                <input type="hidden" id="task-repeat" value="none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="form-section" style="padding-bottom: 0.5rem;">
+          <div class="form-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Notes
+          </div>
+          <textarea id="task-desc" rows="1" placeholder="Add some details..." style="background:transparent; border:none; padding:0; width:100%; min-height:40px; font-size:0.9rem; color:var(--text-secondary);"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="delete-task-btn" class="btn-danger hidden">Delete</button>
+          <button type="submit" class="btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Date Picker Modal -->
+  <div id="date-picker-modal" class="modal hidden date-picker-overlay">
+    <div class="modal-content date-picker-content">
+      <div class="date-picker-tabs">
+        <button class="dp-tab active" data-tab="date">Date</button>
+        <button class="dp-tab" data-tab="time">Time</button>
+      </div>
+
+      <div class="dp-view-container">
+      <!-- Date View -->
+      <div id="dp-date-view" class="dp-view">
+        <div class="dp-month-select">
+          <button type="button" id="dp-prev-month">&lsaquo;</button>
+          <span id="dp-current-month">April 2026</span>
+          <button type="button" id="dp-next-month">&rsaquo;</button>
+        </div>
+        <div class="dp-days-header">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div id="dp-calendar-grid" class="dp-grid"></div>
+      </div>
+
+      <!-- Time View -->
+      <div id="dp-time-view" class="dp-view hidden">
+        <div class="time-dial-container">
+          <div class="time-dial-toggle">
+            <button class="time-mode-btn active" data-mode="hrs">Hrs</button>
+            <button class="time-mode-btn" data-mode="mins">Mins</button>
+            <button class="time-ampm-btn" id="time-ampm">AM</button>
+          </div>
+          
+          <div class="dp-dial" id="dp-time-dial">
+            <div class="dp-dial-inner">
+              <div class="dp-dial-value" id="dp-time-value">09</div>
+              <div class="dp-dial-hand" id="dp-time-hand"></div>
+            </div>
+            <div class="dp-dial-numbers" id="dp-dial-numbers"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="form-actions dp-actions">
+        <button type="button" class="btn-secondary" id="dp-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="dp-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Countdown Modal -->
+  <div id="countdown-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-cd-btn close-btn">&times;</span>
+      <h2 id="cd-modal-title">Add Countdown</h2>
+      <form id="countdown-form">
+        <input type="hidden" id="cd-id">
+
+        <div class="form-group">
+          <label for="cd-title">Event Name</label>
+          <input type="text" id="cd-title" required autocomplete="off" placeholder="e.g. Graduation">
+        </div>
+
+        <div class="form-group">
+          <label>Target Date & Time</label>
+          <div class="custom-date-trigger" id="cd-date-trigger">
+            <span id="cd-date-display">Select date & time</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M16 2v4M8 2v4"/></svg>
+          </div>
+          <input type="hidden" id="cd-date">
+        </div>
+
+        <div class="form-group">
+          <label>Classification</label>
+          <div class="option-group" id="group-cd-priority">
+            <button type="button" class="option-btn active" data-value="normal">Normal</button>
+            <button type="button" class="option-btn" data-value="major">Major</button>
+            <input type="hidden" id="cd-priority" value="normal">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="delete-cd-btn" class="btn-danger hidden">Delete</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Habit Stats Modal -->
+  <div id="habit-stats-modal" class="modal hidden">
+    <div class="modal-content habit-stats-content">
+      <span class="close-btn" id="close-stats-btn">&times;</span>
+      <h2 style="margin-bottom:1rem;">Habit History</h2>
+      
+      <div class="stats-top-bar" style="display:flex; justify-content:center; margin-bottom:2rem;">
+        <div class="stat-box" style="text-align:center;">
+          <div class="stat-val" id="stat-total-checks" style="font-size:3rem; font-weight:300; color:white; line-height:1;">0</div>
+          <div class="stat-lbl" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-secondary); margin-top:0.5rem;">Total Checks</div>
+        </div>
+      </div>
+
+      <div class="habit-calendar">
+        <div class="dp-month-select" style="margin-bottom: 1rem; margin-top:2rem;">
+          <button id="hc-prev-month">&lsaquo;</button>
+          <span id="hc-current-month" style="font-size:1.1rem;">April 2026</span>
+          <button id="hc-next-month">&rsaquo;</button>
+        </div>
+        <div class="dp-days-header" style="opacity:0.7;">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div id="hc-grid" class="dp-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zone completion overlay -->
+  <div class="zone-complete-overlay hidden" id="zone-complete-overlay">
+    <div class="zone-complete-content">
+      <div class="zone-complete-icon">✓</div>
+      <h2>Session Complete</h2>
+      <p id="zone-complete-msg">You stayed in the zone.</p>
+      <button class="btn-primary zone-complete-dismiss" id="zone-complete-dismiss">Done</button>
+    </div>
+  </div>
+
+  <!-- Habit Management Modal -->
+  <div id="habit-manage-modal" class="modal hidden">
+    <div class="modal-content habit-manage-content" style="max-width: 400px;">
+      <span class="close-btn" id="close-manage-btn">&times;</span>
+      <h2 style="margin-bottom:1.5rem;">Manage Habits</h2>
+      
+      <div id="habit-manage-panel">
+        <div class="quick-add-bar habit-add-bar">
+          <input type="text" id="add-reminder-input" placeholder="Add a new daily habit..." autocomplete="off">
+          <button id="add-reminder-submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        </div>
+        <div id="habit-manage-list" style="margin-top:1.5rem; max-height:250px; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:0.5rem;"></div>
+
+        <div id="habit-edit-panel" class="hidden" style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+          <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 12px; color: var(--text-primary);">Edit Habit</div>
+          <input type="hidden" id="edit-habit-id">
+          <input type="text" id="edit-habit-input" style="width: 100%; border: none; border-bottom: 2px solid var(--border-light); padding: 8px 0; font-size: 1.1rem; color: #fff; background:transparent; outline:none; margin-bottom:1rem;" autocomplete="off">
+          
+          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">Aura Color</div>
+          <div class="color-swatch-container" id="edit-habit-colors" style="margin-bottom:0.75rem;">
+            <div class="color-swatch" data-color="#FFFFFF" style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.2);"></div>
+            <div class="color-swatch" data-color="#FDE047" style="background: #FDE047;"></div>
+            <div class="color-swatch" data-color="#FB923C" style="background: #FB923C;"></div>
+            <div class="color-swatch" data-color="#F43F5E" style="background: #F43F5E;"></div>
+            <div class="color-swatch" data-color="#C084FC" style="background: #C084FC;"></div>
+            <div class="color-swatch" data-color="#22D3EE" style="background: #22D3EE;"></div>
+            <div class="color-swatch" data-color="#10B981" style="background: #10B981;"></div>
+            <div class="color-swatch" data-color="#84CC16" style="background: #84CC16;"></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem;">
+            <input type="color" id="custom-color-picker" value="#FFFFFF" style="width: 36px; height: 36px; border: none; border-radius: 50%; cursor: pointer; padding: 0; background: none;">
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">Custom</span>
+          </div>
+          
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button id="edit-habit-delete" style="color: #F87171; font-size: 0.9rem; font-weight: 600; cursor: pointer; background:none; border:none;">Delete</button>
+            <button id="edit-habit-save" class="btn-primary" style="padding: 8px 24px;">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
